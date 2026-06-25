@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>System Alert Simulator</title>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: monospace;
+    }
+    
+    body {
+      background: black;
+      color: red;
+      overflow: hidden;
+    }
+    
+    #rain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+    
+    .number {
+      position: absolute;
+      color: red;
+      text-shadow: 0 0 10px red;
+    }
+    
+    .phone {
+      width: 90%;
+      max-width: 350px;
+      margin: 20px auto;
+      border: 2px solid red;
+      border-radius: 20px;
+      padding: 15px;
+      background: black;
+      box-shadow: 0 0 20px red;
+      position: relative;
+      z-index: 10;
+    }
+    
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    
+    #status {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    
+    .progress {
+      width: 100%;
+      height: 20px;
+      border: 1px solid red;
+      margin-bottom: 10px;
+    }
+    
+    .bar {
+      width: 0%;
+      height: 100%;
+      background: red;
+    }
+    
+    #log {
+      height: 250px;
+      overflow: auto;
+      border: 1px solid red;
+      padding: 10px;
+    }
+    
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      background: red;
+      color: white;
+      font-size: 18px;
+    }
+    
+    .flash {
+      animation: flash 0.25s infinite;
+    }
+    
+    @keyframes flash {
+      0% {
+        background: black;
+      }
+      
+      50% {
+        background: #220000;
+      }
+      
+      100% {
+        background: black;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  
+  <div id="rain"></div>
+  
+  <div class="phone">
+    
+    <h1>⚠ SYSTEM ALERT ⚠</h1>
+    
+    <div id="status">Ready</div>
+    
+    <div class="progress">
+      <div class="bar" id="bar"></div>
+    </div>
+    
+    <div id="log"></div>
+    
+    <button onclick="startSimulation()">
+      START
+    </button>
+    
+  </div>
+  
+  <script>
+    let started = false;
+    
+    function startSimulation() {
+      
+      if (started) return;
+      started = true;
+      
+      document.body.classList.add("flash");
+      
+      if (navigator.vibrate) {
+        navigator.vibrate([
+          200, 100,
+          200, 100,
+          400
+        ]);
+      }
+      
+      playBeep();
+      numberRain();
+      
+      let logs = [
+        "Initializing...",
+        "Running diagnostics...",
+        "Checking system files...",
+        "Scanning storage...",
+        "Analyzing processes...",
+        "Reviewing permissions...",
+        "Generating report...",
+        "Scan completed."
+      ];
+      
+      let i = 0;
+      let progress = 0;
+      
+      let timer = setInterval(() => {
+        
+        document.getElementById("log").innerHTML +=
+          logs[i] + "<br>";
+        
+        progress += 12.5;
+        
+        document.getElementById("bar").style.width =
+          progress + "%";
+        
+        i++;
+        
+        if (i >= logs.length) {
+          
+          clearInterval(timer);
+          
+          document.getElementById("status").innerHTML =
+            "Scan Complete";
+          
+        }
+        
+      }, 1000);
+      
+    }
+    
+    function playBeep() {
+      
+      const ctx =
+        new(window.AudioContext ||
+          window.webkitAudioContext)();
+      
+      let count = 0;
+      
+      let alarm = setInterval(() => {
+        
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        osc.frequency.value = 850;
+        osc.type = "square";
+        
+        gain.gain.value = 0.08;
+        
+        osc.start();
+        
+        setTimeout(() => {
+          osc.stop();
+        }, 120);
+        
+        count++;
+        
+        if (count > 12) {
+          clearInterval(alarm);
+        }
+        
+      }, 250);
+      
+    }
+    
+    function numberRain() {
+      
+      setInterval(() => {
+        
+        let num = document.createElement("div");
+        
+        num.className = "number";
+        
+        num.innerText =
+          Math.floor(Math.random() * 999999);
+        
+        num.style.left =
+          Math.random() * window.innerWidth + "px";
+        
+        num.style.top = "-20px";
+        
+        document.getElementById("rain")
+          .appendChild(num);
+        
+        let pos = -20;
+        
+        let fall = setInterval(() => {
+          
+          pos += 5;
+          
+          num.style.top = pos + "px";
+          
+          if (pos > window.innerHeight) {
+            
+            clearInterval(fall);
+            num.remove();
+            
+          }
+          
+        }, 25);
+        
+      }, 100);
+      
+    }
+  </script>
+  
+</body>
+
+</html>
